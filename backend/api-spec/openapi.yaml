@@ -1,0 +1,2009 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: AI CA Platform API for Indian businesses
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: dashboard
+    description: Dashboard & analytics
+  - name: chat
+    description: AI CA Chat
+  - name: tax
+    description: Tax Engine
+  - name: gst
+    description: GST Operations
+  - name: accounting
+    description: Accounting Engine
+  - name: audit
+    description: Audit Engine
+  - name: compliance
+    description: Compliance Manager
+  - name: documents
+    description: OCR Document Intelligence
+  - name: organizations
+    description: Organization management
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # DASHBOARD
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary metrics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/financials:
+    get:
+      operationId: getFinancials
+      tags: [dashboard]
+      summary: Get financial overview (revenue, expenses, profit)
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [monthly, quarterly, yearly]
+            default: monthly
+      responses:
+        "200":
+          description: Financial data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FinancialPeriod"
+
+  /dashboard/cashflow:
+    get:
+      operationId: getCashflow
+      tags: [dashboard]
+      summary: Get cash flow data
+      responses:
+        "200":
+          description: Cash flow data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CashflowEntry"
+
+  /dashboard/tax-liability:
+    get:
+      operationId: getTaxLiability
+      tags: [dashboard]
+      summary: Get tax liability projections
+      responses:
+        "200":
+          description: Tax liability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxLiability"
+
+  /dashboard/business-health:
+    get:
+      operationId: getBusinessHealth
+      tags: [dashboard]
+      summary: Get business health score and KPIs
+      responses:
+        "200":
+          description: Business health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessHealth"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # AI CHAT
+  /chat/conversations:
+    get:
+      operationId: getConversations
+      tags: [chat]
+      summary: List chat conversations
+      responses:
+        "200":
+          description: Conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [chat]
+      summary: Start a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /chat/conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [chat]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversationDetail"
+
+  /chat/conversations/{id}/messages:
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send message and get AI response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "200":
+          description: AI response message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  # TAX ENGINE
+  /tax/filings:
+    get:
+      operationId: getTaxFilings
+      tags: [tax]
+      summary: List tax filings
+      responses:
+        "200":
+          description: Tax filings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaxFiling"
+    post:
+      operationId: createTaxFiling
+      tags: [tax]
+      summary: Create a tax filing record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxFilingInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxFiling"
+
+  /tax/filings/{id}:
+    get:
+      operationId: getTaxFiling
+      tags: [tax]
+      summary: Get a tax filing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tax filing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxFiling"
+    patch:
+      operationId: updateTaxFiling
+      tags: [tax]
+      summary: Update a tax filing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaxFilingUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxFiling"
+
+  /tax/summary:
+    get:
+      operationId: getTaxSummary
+      tags: [tax]
+      summary: Get tax summary and optimization insights
+      responses:
+        "200":
+          description: Tax summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxSummary"
+
+  /tax/tds-entries:
+    get:
+      operationId: getTdsEntries
+      tags: [tax]
+      summary: List TDS/TCS entries
+      responses:
+        "200":
+          description: TDS entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TdsEntry"
+    post:
+      operationId: createTdsEntry
+      tags: [tax]
+      summary: Create TDS entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TdsEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TdsEntry"
+
+  # GST
+  /gst/returns:
+    get:
+      operationId: getGstReturns
+      tags: [gst]
+      summary: List GST returns
+      responses:
+        "200":
+          description: GST returns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GstReturn"
+    post:
+      operationId: createGstReturn
+      tags: [gst]
+      summary: Create GST return
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GstReturnInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstReturn"
+
+  /gst/returns/{id}:
+    get:
+      operationId: getGstReturn
+      tags: [gst]
+      summary: Get a GST return
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: GST return
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstReturn"
+    patch:
+      operationId: updateGstReturn
+      tags: [gst]
+      summary: Update GST return
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GstReturnUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstReturn"
+
+  /gst/summary:
+    get:
+      operationId: getGstSummary
+      tags: [gst]
+      summary: Get GST summary (ITC, liability, filing status)
+      responses:
+        "200":
+          description: GST summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstSummary"
+
+  /gst/invoices:
+    get:
+      operationId: getGstInvoices
+      tags: [gst]
+      summary: List GST invoices
+      responses:
+        "200":
+          description: GST invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GstInvoice"
+    post:
+      operationId: createGstInvoice
+      tags: [gst]
+      summary: Create GST invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GstInvoiceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GstInvoice"
+
+  # ACCOUNTING
+  /accounting/journal-entries:
+    get:
+      operationId: getJournalEntries
+      tags: [accounting]
+      summary: List journal entries
+      responses:
+        "200":
+          description: Journal entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalEntry"
+    post:
+      operationId: createJournalEntry
+      tags: [accounting]
+      summary: Create journal entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalEntryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalEntry"
+
+  /accounting/ledger:
+    get:
+      operationId: getLedger
+      tags: [accounting]
+      summary: Get ledger accounts
+      responses:
+        "200":
+          description: Ledger
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LedgerAccount"
+
+  /accounting/trial-balance:
+    get:
+      operationId: getTrialBalance
+      tags: [accounting]
+      summary: Get trial balance
+      responses:
+        "200":
+          description: Trial balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrialBalance"
+
+  /accounting/profit-loss:
+    get:
+      operationId: getProfitLoss
+      tags: [accounting]
+      summary: Get profit & loss statement
+      parameters:
+        - name: fromDate
+          in: query
+          schema:
+            type: string
+        - name: toDate
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: P&L
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfitLoss"
+
+  /accounting/balance-sheet:
+    get:
+      operationId: getBalanceSheet
+      tags: [accounting]
+      summary: Get balance sheet
+      responses:
+        "200":
+          description: Balance sheet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceSheet"
+
+  /accounting/invoices:
+    get:
+      operationId: getInvoices
+      tags: [accounting]
+      summary: List invoices
+      responses:
+        "200":
+          description: Invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+    post:
+      operationId: createInvoice
+      tags: [accounting]
+      summary: Create invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+
+  /accounting/invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [accounting]
+      summary: Get invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    patch:
+      operationId: updateInvoice
+      tags: [accounting]
+      summary: Update invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvoiceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+    delete:
+      operationId: deleteInvoice
+      tags: [accounting]
+      summary: Delete invoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # AUDIT
+  /audit/reports:
+    get:
+      operationId: getAuditReports
+      tags: [audit]
+      summary: List audit reports
+      responses:
+        "200":
+          description: Audit reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditReport"
+    post:
+      operationId: createAuditReport
+      tags: [audit]
+      summary: Generate AI audit report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuditReportInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditReport"
+
+  /audit/anomalies:
+    get:
+      operationId: getAnomalies
+      tags: [audit]
+      summary: Get detected anomalies and fraud signals
+      responses:
+        "200":
+          description: Anomalies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Anomaly"
+
+  /audit/risk-score:
+    get:
+      operationId: getRiskScore
+      tags: [audit]
+      summary: Get overall risk score and breakdown
+      responses:
+        "200":
+          description: Risk score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskScore"
+
+  # COMPLIANCE
+  /compliance/tasks:
+    get:
+      operationId: getComplianceTasks
+      tags: [compliance]
+      summary: List compliance tasks and deadlines
+      responses:
+        "200":
+          description: Compliance tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceTask"
+    post:
+      operationId: createComplianceTask
+      tags: [compliance]
+      summary: Create compliance task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplianceTaskInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceTask"
+
+  /compliance/tasks/{id}:
+    patch:
+      operationId: updateComplianceTask
+      tags: [compliance]
+      summary: Update compliance task status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ComplianceTaskUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceTask"
+
+  /compliance/calendar:
+    get:
+      operationId: getComplianceCalendar
+      tags: [compliance]
+      summary: Get compliance calendar (upcoming deadlines)
+      responses:
+        "200":
+          description: Calendar
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceDeadline"
+
+  /compliance/summary:
+    get:
+      operationId: getComplianceSummary
+      tags: [compliance]
+      summary: Get compliance health summary
+      responses:
+        "200":
+          description: Compliance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceSummary"
+
+  # DOCUMENTS
+  /documents:
+    get:
+      operationId: getDocuments
+      tags: [documents]
+      summary: List uploaded documents
+      responses:
+        "200":
+          description: Documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: uploadDocument
+      tags: [documents]
+      summary: Upload document for OCR processing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get document with extracted data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/stats:
+    get:
+      operationId: getDocumentStats
+      tags: [documents]
+      summary: Get document processing statistics
+      responses:
+        "200":
+          description: Document stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentStats"
+
+  # ORGANIZATIONS
+  /organizations/current:
+    get:
+      operationId: getCurrentOrganization
+      tags: [organizations]
+      summary: Get current organization details
+      responses:
+        "200":
+          description: Organization
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+    patch:
+      operationId: updateOrganization
+      tags: [organizations]
+      summary: Update organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Organization"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    # AUTH
+    RegisterInput:
+      type: object
+      required: [name, email, password, organizationName]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        organizationName:
+          type: string
+        businessType:
+          type: string
+          enum: [freelancer, msme, startup, llp, proprietorship, partnership, pvt_ltd, ca_firm, enterprise]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin, accountant, viewer]
+        organizationId:
+          type: integer
+        createdAt:
+          type: string
+
+    # DASHBOARD
+    DashboardSummary:
+      type: object
+      required: [totalRevenue, totalExpenses, netProfit, gstDue, tdsdue, pendingCompliance, businessHealthScore]
+      properties:
+        totalRevenue:
+          type: number
+        totalExpenses:
+          type: number
+        netProfit:
+          type: number
+        gstDue:
+          type: number
+        tdsdue:
+          type: number
+        pendingCompliance:
+          type: integer
+        businessHealthScore:
+          type: number
+        revenueChange:
+          type: number
+        expenseChange:
+          type: number
+        profitMargin:
+          type: number
+
+    FinancialPeriod:
+      type: object
+      required: [period, revenue, expenses, profit]
+      properties:
+        period:
+          type: string
+        revenue:
+          type: number
+        expenses:
+          type: number
+        profit:
+          type: number
+
+    CashflowEntry:
+      type: object
+      required: [month, inflow, outflow, net]
+      properties:
+        month:
+          type: string
+        inflow:
+          type: number
+        outflow:
+          type: number
+        net:
+          type: number
+
+    TaxLiability:
+      type: object
+      required: [incomeTax, gstLiability, tdsDue, totalLiability]
+      properties:
+        incomeTax:
+          type: number
+        gstLiability:
+          type: number
+        tdsDue:
+          type: number
+        totalLiability:
+          type: number
+        advanceTaxSchedule:
+          type: array
+          items:
+            type: object
+            properties:
+              quarter:
+                type: string
+              amount:
+                type: number
+              dueDate:
+                type: string
+
+    BusinessHealth:
+      type: object
+      required: [score, grade, kpis]
+      properties:
+        score:
+          type: number
+        grade:
+          type: string
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/KpiItem"
+
+    KpiItem:
+      type: object
+      required: [label, value, trend, status]
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+        trend:
+          type: number
+        status:
+          type: string
+          enum: [good, warning, critical]
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [invoice, payment, filing, document, compliance, audit, chat]
+        description:
+          type: string
+        amount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    # CHAT
+    Conversation:
+      type: object
+      required: [id, title, agentType, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        agentType:
+          type: string
+          enum: [general, tax, gst, audit, accounting, compliance, advisory]
+        messageCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ConversationInput:
+      type: object
+      required: [title, agentType]
+      properties:
+        title:
+          type: string
+        agentType:
+          type: string
+          enum: [general, tax, gst, audit, accounting, compliance, advisory]
+
+    ConversationDetail:
+      type: object
+      required: [id, title, agentType, messages, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        agentType:
+          type: string
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Message"
+        createdAt:
+          type: string
+
+    Message:
+      type: object
+      required: [id, role, content, createdAt]
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          type: string
+        citations:
+          type: array
+          items:
+            type: string
+        confidence:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    MessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+        language:
+          type: string
+          enum: [en, hi]
+          default: en
+
+    # TAX
+    TaxFiling:
+      type: object
+      required: [id, filingType, financialYear, status, createdAt]
+      properties:
+        id:
+          type: integer
+        filingType:
+          type: string
+          enum: [ITR1, ITR2, ITR3, ITR4, ITR5, ITR6, ITR7]
+        financialYear:
+          type: string
+        assessmentYear:
+          type: string
+        status:
+          type: string
+          enum: [draft, in_review, filed, acknowledged]
+        grossIncome:
+          type: ["number", "null"]
+        taxableIncome:
+          type: ["number", "null"]
+        taxLiability:
+          type: ["number", "null"]
+        refundAmount:
+          type: ["number", "null"]
+        filedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TaxFilingInput:
+      type: object
+      required: [filingType, financialYear]
+      properties:
+        filingType:
+          type: string
+          enum: [ITR1, ITR2, ITR3, ITR4, ITR5, ITR6, ITR7]
+        financialYear:
+          type: string
+        assessmentYear:
+          type: string
+        grossIncome:
+          type: number
+        taxableIncome:
+          type: number
+
+    TaxFilingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, in_review, filed, acknowledged]
+        grossIncome:
+          type: number
+        taxableIncome:
+          type: number
+        taxLiability:
+          type: number
+        refundAmount:
+          type: number
+
+    TaxSummary:
+      type: object
+      required: [currentFY, deductions, optimizations]
+      properties:
+        currentFY:
+          type: string
+        estimatedTaxLiability:
+          type: number
+        totalDeductions:
+          type: number
+        effectiveRate:
+          type: number
+        deductions:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeductionItem"
+        optimizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OptimizationTip"
+
+    DeductionItem:
+      type: object
+      required: [section, description, amount, maxLimit]
+      properties:
+        section:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        maxLimit:
+          type: number
+
+    OptimizationTip:
+      type: object
+      required: [title, potentialSaving, action]
+      properties:
+        title:
+          type: string
+        potentialSaving:
+          type: number
+        action:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+
+    TdsEntry:
+      type: object
+      required: [id, section, payeeName, amount, tdsRate, tdsAmount, quarter, createdAt]
+      properties:
+        id:
+          type: integer
+        section:
+          type: string
+        payeeName:
+          type: string
+        pan:
+          type: ["string", "null"]
+        amount:
+          type: number
+        tdsRate:
+          type: number
+        tdsAmount:
+          type: number
+        quarter:
+          type: string
+        status:
+          type: string
+          enum: [deducted, deposited, filed]
+        createdAt:
+          type: string
+
+    TdsEntryInput:
+      type: object
+      required: [section, payeeName, amount, tdsRate, quarter]
+      properties:
+        section:
+          type: string
+        payeeName:
+          type: string
+        pan:
+          type: string
+        amount:
+          type: number
+        tdsRate:
+          type: number
+        quarter:
+          type: string
+
+    # GST
+    GstReturn:
+      type: object
+      required: [id, returnType, taxPeriod, status, createdAt]
+      properties:
+        id:
+          type: integer
+        returnType:
+          type: string
+          enum: [GSTR1, GSTR3B, GSTR9, GSTR2A, GSTR2B, GSTR9C]
+        taxPeriod:
+          type: string
+        gstin:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, ready, filed, late_filed]
+        totalTaxableValue:
+          type: ["number", "null"]
+        totalIgst:
+          type: ["number", "null"]
+        totalCgst:
+          type: ["number", "null"]
+        totalSgst:
+          type: ["number", "null"]
+        itcClaimed:
+          type: ["number", "null"]
+        dueDate:
+          type: ["string", "null"]
+        filedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    GstReturnInput:
+      type: object
+      required: [returnType, taxPeriod]
+      properties:
+        returnType:
+          type: string
+          enum: [GSTR1, GSTR3B, GSTR9, GSTR2A, GSTR2B, GSTR9C]
+        taxPeriod:
+          type: string
+        gstin:
+          type: string
+        totalTaxableValue:
+          type: number
+        totalIgst:
+          type: number
+        totalCgst:
+          type: number
+        totalSgst:
+          type: number
+
+    GstReturnUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, ready, filed, late_filed]
+        totalTaxableValue:
+          type: number
+        totalIgst:
+          type: number
+        totalCgst:
+          type: number
+        totalSgst:
+          type: number
+        itcClaimed:
+          type: number
+
+    GstSummary:
+      type: object
+      required: [gstin, itcBalance, liabilityThisMonth, mismatches]
+      properties:
+        gstin:
+          type: string
+        itcBalance:
+          type: number
+        liabilityThisMonth:
+          type: number
+        paidThisMonth:
+          type: number
+        mismatches:
+          type: integer
+        pendingReturns:
+          type: array
+          items:
+            type: object
+            properties:
+              returnType:
+                type: string
+              taxPeriod:
+                type: string
+              dueDate:
+                type: string
+
+    GstInvoice:
+      type: object
+      required: [id, invoiceNumber, partyName, invoiceDate, taxableValue, totalGst, createdAt]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        partyName:
+          type: string
+        partyGstin:
+          type: ["string", "null"]
+        invoiceDate:
+          type: string
+        taxableValue:
+          type: number
+        igst:
+          type: number
+        cgst:
+          type: number
+        sgst:
+          type: number
+        totalGst:
+          type: number
+        invoiceType:
+          type: string
+          enum: [B2B, B2C, export, import]
+        createdAt:
+          type: string
+
+    GstInvoiceInput:
+      type: object
+      required: [invoiceNumber, partyName, invoiceDate, taxableValue, invoiceType]
+      properties:
+        invoiceNumber:
+          type: string
+        partyName:
+          type: string
+        partyGstin:
+          type: string
+        invoiceDate:
+          type: string
+        taxableValue:
+          type: number
+        igst:
+          type: number
+        cgst:
+          type: number
+        sgst:
+          type: number
+        invoiceType:
+          type: string
+          enum: [B2B, B2C, export, import]
+
+    # ACCOUNTING
+    JournalEntry:
+      type: object
+      required: [id, entryDate, description, debitAccount, creditAccount, amount, createdAt]
+      properties:
+        id:
+          type: integer
+        entryDate:
+          type: string
+        description:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        amount:
+          type: number
+        reference:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    JournalEntryInput:
+      type: object
+      required: [entryDate, description, debitAccount, creditAccount, amount]
+      properties:
+        entryDate:
+          type: string
+        description:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        amount:
+          type: number
+        reference:
+          type: string
+
+    LedgerAccount:
+      type: object
+      required: [id, accountName, accountCode, accountType, balance]
+      properties:
+        id:
+          type: integer
+        accountName:
+          type: string
+        accountCode:
+          type: string
+        accountType:
+          type: string
+          enum: [asset, liability, equity, income, expense]
+        balance:
+          type: number
+        normalBalance:
+          type: string
+          enum: [debit, credit]
+
+    TrialBalance:
+      type: object
+      required: [asOf, accounts, totalDebits, totalCredits]
+      properties:
+        asOf:
+          type: string
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrialBalanceAccount"
+        totalDebits:
+          type: number
+        totalCredits:
+          type: number
+
+    TrialBalanceAccount:
+      type: object
+      required: [accountName, accountCode, debit, credit]
+      properties:
+        accountName:
+          type: string
+        accountCode:
+          type: string
+        debit:
+          type: number
+        credit:
+          type: number
+
+    ProfitLoss:
+      type: object
+      required: [period, revenue, expenses, grossProfit, netProfit]
+      properties:
+        period:
+          type: string
+        revenue:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialLineItem"
+        expenses:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialLineItem"
+        grossProfit:
+          type: number
+        operatingExpenses:
+          type: number
+        netProfit:
+          type: number
+        profitMargin:
+          type: number
+
+    BalanceSheet:
+      type: object
+      required: [asOf, assets, liabilities, equity]
+      properties:
+        asOf:
+          type: string
+        assets:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialLineItem"
+        liabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialLineItem"
+        equity:
+          type: array
+          items:
+            $ref: "#/components/schemas/FinancialLineItem"
+        totalAssets:
+          type: number
+        totalLiabilities:
+          type: number
+        totalEquity:
+          type: number
+
+    FinancialLineItem:
+      type: object
+      required: [label, amount]
+      properties:
+        label:
+          type: string
+        amount:
+          type: number
+        subItems:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              amount:
+                type: number
+
+    Invoice:
+      type: object
+      required: [id, invoiceNumber, clientName, invoiceDate, dueDate, amount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        invoiceNumber:
+          type: string
+        clientName:
+          type: string
+        clientEmail:
+          type: ["string", "null"]
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        amount:
+          type: number
+        gstAmount:
+          type: number
+        totalAmount:
+          type: number
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    InvoiceInput:
+      type: object
+      required: [invoiceNumber, clientName, invoiceDate, dueDate, amount]
+      properties:
+        invoiceNumber:
+          type: string
+        clientName:
+          type: string
+        clientEmail:
+          type: string
+        invoiceDate:
+          type: string
+        dueDate:
+          type: string
+        amount:
+          type: number
+        gstAmount:
+          type: number
+        notes:
+          type: string
+
+    InvoiceUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [draft, sent, paid, overdue, cancelled]
+        dueDate:
+          type: string
+        notes:
+          type: string
+
+    # AUDIT
+    AuditReport:
+      type: object
+      required: [id, title, period, riskScore, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        period:
+          type: string
+        riskScore:
+          type: number
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [in_progress, completed, reviewed]
+        findings:
+          type: integer
+        recommendations:
+          type: integer
+        summary:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AuditReportInput:
+      type: object
+      required: [title, period]
+      properties:
+        title:
+          type: string
+        period:
+          type: string
+
+    Anomaly:
+      type: object
+      required: [id, type, description, severity, detectedAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [duplicate_transaction, unusual_amount, round_tripping, missing_documentation, timing_anomaly]
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        amount:
+          type: ["number", "null"]
+        status:
+          type: string
+          enum: [open, investigating, resolved, false_positive]
+        detectedAt:
+          type: string
+
+    RiskScore:
+      type: object
+      required: [overall, categories]
+      properties:
+        overall:
+          type: number
+        grade:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskCategory"
+
+    RiskCategory:
+      type: object
+      required: [category, score, issues]
+      properties:
+        category:
+          type: string
+        score:
+          type: number
+        issues:
+          type: integer
+        trend:
+          type: string
+          enum: [improving, stable, worsening]
+
+    # COMPLIANCE
+    ComplianceTask:
+      type: object
+      required: [id, title, category, dueDate, status, priority, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        category:
+          type: string
+          enum: [gst, income_tax, tds, roc, mca, payroll, other]
+        dueDate:
+          type: string
+        status:
+          type: string
+          enum: [pending, in_progress, completed, overdue]
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        penalty:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ComplianceTaskInput:
+      type: object
+      required: [title, category, dueDate, priority]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [gst, income_tax, tds, roc, mca, payroll, other]
+        dueDate:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        penalty:
+          type: string
+
+    ComplianceTaskUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, in_progress, completed, overdue]
+        notes:
+          type: string
+
+    ComplianceDeadline:
+      type: object
+      required: [id, title, category, dueDate, daysLeft, status]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        dueDate:
+          type: string
+        daysLeft:
+          type: integer
+        status:
+          type: string
+          enum: [upcoming, due_soon, overdue, completed]
+        penalty:
+          type: ["string", "null"]
+
+    ComplianceSummary:
+      type: object
+      required: [completedThisMonth, pendingCount, overdueCount, complianceScore]
+      properties:
+        completedThisMonth:
+          type: integer
+        pendingCount:
+          type: integer
+        overdueCount:
+          type: integer
+        complianceScore:
+          type: number
+        upcomingDeadlines:
+          type: integer
+        byCategory:
+          type: array
+          items:
+            type: object
+            properties:
+              category:
+                type: string
+              pending:
+                type: integer
+              completed:
+                type: integer
+
+    # DOCUMENTS
+    Document:
+      type: object
+      required: [id, fileName, documentType, status, createdAt]
+      properties:
+        id:
+          type: integer
+        fileName:
+          type: string
+        documentType:
+          type: string
+          enum: [invoice, receipt, bank_statement, gst_certificate, pan_card, balance_sheet, other]
+        status:
+          type: string
+          enum: [uploaded, processing, processed, failed]
+        extractedData:
+          type: ["object", "null"]
+        gstin:
+          type: ["string", "null"]
+        pan:
+          type: ["string", "null"]
+        totalAmount:
+          type: ["number", "null"]
+        vendorName:
+          type: ["string", "null"]
+        invoiceDate:
+          type: ["string", "null"]
+        fileUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DocumentInput:
+      type: object
+      required: [fileName, documentType]
+      properties:
+        fileName:
+          type: string
+        documentType:
+          type: string
+          enum: [invoice, receipt, bank_statement, gst_certificate, pan_card, balance_sheet, other]
+        fileUrl:
+          type: string
+
+    DocumentStats:
+      type: object
+      required: [totalDocuments, processed, processing, failed]
+      properties:
+        totalDocuments:
+          type: integer
+        processed:
+          type: integer
+        processing:
+          type: integer
+        failed:
+          type: integer
+        totalExtractedAmount:
+          type: number
+        byType:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+
+    # ORGANIZATIONS
+    Organization:
+      type: object
+      required: [id, name, businessType, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        businessType:
+          type: string
+          enum: [freelancer, msme, startup, llp, proprietorship, partnership, pvt_ltd, ca_firm, enterprise]
+        gstin:
+          type: ["string", "null"]
+        pan:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        city:
+          type: ["string", "null"]
+        state:
+          type: ["string", "null"]
+        financialYearStart:
+          type: string
+        industry:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    OrganizationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        gstin:
+          type: string
+        pan:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        industry:
+          type: string

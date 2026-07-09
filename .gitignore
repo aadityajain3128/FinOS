@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs and typescript build files
+dist/
+build/
+.tsbuildinfo
+tsconfig.tsbuildinfo
+tsconfig.json.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Replit/IDE specifics
+.replit-artifact/
+.gemini/
